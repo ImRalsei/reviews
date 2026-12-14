@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImRalseiReviews</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #fff; color: #000; line-height: 1.5;
+  }
+  header {
+    border-bottom: 3px solid #000; padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .logo { font-size: 1.6rem; font-weight: bold; letter-spacing: 1px; }
+  .logo span { font-weight: normal; }
+  .container { max-width: 860px; margin: 0 auto; padding: 24px; }
+  h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  button {
+    font-family: inherit; background: #000; color: #fff;
+    border: 2px solid #000; padding: 8px 16px; font-size: 0.95rem; cursor: pointer;
+  }
+  button:hover { background: #fff; color: #000; }
+  button.secondary { background: #fff; color: #000; }
+  button.secondary:hover { background: #000; color: #fff; }
+  input[type="text"], input[type="password"], input[type="number"], textarea, select {
+    width: 100%; padding: 8px 10px; border: 2px solid #000;
+    background: #fff; color: #000; font-family: inherit; font-size: 0.95rem; margin-bottom: 10px;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid #000; outline-offset: 2px; }
+  .search-bar { margin-bottom: 20px; }
+  .search-bar input { font-size: 1rem; padding: 10px 12px; }
+  #adminPanel { display: none; }
+  #adminPanel.active { display: block; }
+  .panel-box { border: 2px solid #000; padding: 18px; margin-bottom: 24px; }
+  .editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .editor-toolbar button { padding: 4px 10px; font-size: 0.8rem; background: #fff; color: #000; }
+  .editor-toolbar button:hover { background: #000; color: #fff; }
+  .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .editor-split textarea { min-height: 220px; margin-bottom: 0; font-family: 'Courier New', monospace; font-size: 0.9rem; }
+  .editor-preview { border: 2px solid #000; padding: 10px; min-height: 220px; overflow-y: auto; font-size: 0.95rem; }
+  .editor-preview p { margin-bottom: 8px; }
+  .editor-preview img { max-width: 100%; border: 1px solid #000; margin: 6px 0; }
+  .editor-preview h1, .editor-preview h2, .editor-preview h3 { margin: 10px 0 6px; }
+  .editor-preview ul, .editor-preview ol { padding-left: 22px; margin-bottom: 8px; }
+  .editor-preview code { background: #eee; padding: 1px 4px; font-family: 'Courier New', monospace; }
+  .editor-preview blockquote { border-left: 4px solid #000; padding-left: 10px; margin: 6px 0; font-style: italic; }
+  .editor-preview a { color: #000; }
+  .preview-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .poster-upload { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .poster-preview { width: 90px; height: 120px; object-fit: cover; border: 2px solid #000; display: none; background: #eee; }
+  .links-builder { margin-bottom: 12px; }
+  .link-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .link-row select { width: 160px; margin-bottom: 0; }
+  .link-row input { flex: 1; min-width: 150px; margin-bottom: 0; }
+  .link-row button { padding: 6px 10px; font-size: 0.8rem; background: #fff; color: #000; }
+  .link-row button:hover { background: #000; color: #fff; }
+  .review { border: 2px solid #000; padding: 18px; margin-bottom: 20px; }
+  .review.dlc-review { border-style: dashed; margin-left: 24px; background: #fafafa; }
+  .review-top { display: flex; gap: 16px; align-items: flex-start; border-bottom: 1px dashed #000; padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .review-poster { width: 110px; height: 145px; object-fit: cover; border: 2px solid #000; flex-shrink: 0; background: #eee; }
+  .review-poster.placeholder { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #777; text-align: center; padding: 8px; font-style: italic; }
+  .review-head-info { flex: 1; min-width: 200px; }
+  .review-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 6px; }
+  .dlc-badge { display: inline-block; border: 2px solid #000; padding: 1px 8px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-left: 8px; vertical-align: middle; }
+  .review-meta-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .review-admin-score { font-weight: bold; white-space: nowrap; border: 2px solid #000; display: inline-block; padding: 3px 10px; font-size: 0.9rem; }
+  .review-date { font-size: 0.85rem; color: #555; }
+  .review-content { margin-bottom: 14px; }
+  .review-content p { margin-bottom: 8px; }
+  .review-content img { max-width: 100%; border: 2px solid #000; margin: 8px 0; }
+  .review-content h1, .review-content h2, .review-content h3 { margin: 12px 0 6px; }
+  .review-content ul, .review-content ol { padding-left: 22px; margin-bottom: 8px; }
+  .review-content code { background: #eee; padding: 1px 4px; font-family: 'Courier New', monospace; }
+  .review-content blockquote { border-left: 4px solid #000; padding-left: 10px; margin: 6px 0; font-style: italic; }
+  .review-content a { color: #000; }
+  .service-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .service-link { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 2px solid #000; text-decoration: none; color: #000; background: #fff; }
+  .service-link:hover { background: #000; color: #fff; }
+  .service-link svg { width: 22px; height: 22px; fill: currentColor; }
+  .service-link span.fallback { font-size: 0.7rem; font-weight: bold; }
+  .user-rating { border-top: 1px solid #000; padding-top: 12px; margin-bottom: 12px; }
+  .rating-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .rating-row label { font-size: 0.9rem; }
+  .rating-row input[type="number"] { width: 70px; margin-bottom: 0; }
+  .rating-row button { padding: 6px 12px; font-size: 0.85rem; }
+  .avg-score { font-size: 1.05rem; font-weight: bold; margin-top: 8px; }
+  .votes-count { font-size: 0.85rem; color: #555; }
+  .comments { border-top: 1px solid #000; padding-top: 12px; }
+  .comments h3 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .comment-list { margin-bottom: 10px; }
+  .comment { border-left: 3px solid #000; padding: 6px 10px; margin-bottom: 8px; font-size: 0.92rem; }
+  .comment-author { font-weight: bold; }
+  .comment-date { font-size: 0.75rem; color: #555; margin-left: 6px; }
+  .comment-text { margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+  .comment-form { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .comment-form input[type="text"] { width: 160px; margin-bottom: 0; }
+  .comment-form textarea { flex: 1; min-width: 200px; min-height: 44px; margin-bottom: 0; resize: vertical; }
+  .comment-form button { padding: 8px 14px; }
+  .dlc-links { margin: 10px 0; padding: 8px 10px; border: 1px dashed #000; font-size: 0.9rem; }
+  .dlc-links a { color: #000; font-weight: bold; text-decoration: underline; }
+  .dlc-links a:hover { text-decoration: none; }
+  .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .admin-actions button { padding: 5px 10px; font-size: 0.8rem; background: #fff; color: #000; }
+  .admin-actions button:hover { background: #000; color: #fff; }
+  .empty-state { text-align: center; padding: 30px 10px; border: 2px dashed #000; font-style: italic; }
+  .status-msg { font-size: 0.9rem; margin-top: 8px; font-style: italic; }
+  .small-note { font-size: 0.85rem; color: #555; }
+  @media (max-width: 700px) {
+    .editor-split { grid-template-columns: 1fr; }
+    .review-top { flex-direction: column; }
+    .review-poster { width: 90px; height: 120px; }
+    header { padding: 12px 16px; }
+    .container { padding: 16px; }
+    .review.dlc-review { margin-left: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ImRalsei<span>Reviews</span></div>
+</header>
+
+<div class="container">
+
+  <div id="adminPanel" class="panel-box">
+    <h2>Создать отзыв</h2>
+    <input type="text" id="gameName" placeholder="Название игры / DLC" maxlength="80">
+    <div class="rating-row" style="margin-bottom:10px;">
+      <label>Тип отзыва:</label>
+      <select id="reviewType" style="width:auto; margin-bottom:0;">
+        <option value="game">Игра</option>
+        <option value="dlc">DLC</option>
+      </select>
+    </div>
+    <div id="dlcParentBlock" style="display:none;">
+      <label class="preview-label" for="dlcParent">К какой игре привязать DLC</label>
+      <select id="dlcParent"></select>
+      <div class="small-note" style="margin-bottom:10px;">DLC будет отдельным отзывом, но появится ссылкой в карточке основной игры.</div>
+    </div>
+    <div class="preview-label">Постер</div>
+    <div class="poster-upload">
+      <input type="file" id="posterInput" accept="image/*" style="width:auto; margin-bottom:0;">
+      <img id="posterPreview" class="poster-preview" alt="Постер">
+    </div>
+    <div class="preview-label">Текст отзыва (Markdown)</div>
+    <div class="editor-toolbar">
+      <button type="button" data-md="bold">B</button>
+      <button type="button" data-md="italic">I</button>
+      <button type="button" data-md="heading">H</button>
+      <button type="button" data-md="link">Link</button>
+      <button type="button" data-md="quote">Quote</button>
+      <button type="button" data-md="list">• List</button>
+      <button type="button" data-md="image">🖼 Image</button>
+    </div>
+    <div class="editor-split">
+      <textarea id="reviewText" placeholder="Напишите отзыв в Markdown..."></textarea>
+      <div>
+        <div class="preview-label">Предпросмотр</div>
+        <div class="editor-preview" id="editorPreview"></div>
+      </div>
+    </div>
+    <div class="preview-label" style="margin-top:14px;">Ссылки (появляются как иконки)</div>
+    <div class="links-builder" id="linksBuilder"></div>
+    <button type="button" class="secondary" id="addLinkBtn">+ Добавить ссылку</button>
+    <div class="rating-row" style="margin-top:14px;">
+      <label for="adminScore">Оценка ImRalsei (1–100):</label>
+      <input type="number" id="adminScore" min="1" max="100" value="50">
+    </div>
+    <button id="addReviewBtn" style="margin-top:8px;">Опубликовать</button>
+    <button id="cancelEditBtn" class="secondary" style="margin-top:8px; display:none;">Отменить редактирование</button>
+    <div class="status-msg" id="adminMsg"></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Поиск игры по названию...">
+  </div>
+
+  <h2>Все отзывы</h2>
+  <div id="reviewsList"><div class="empty-state">Загрузка…</div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ================== НАСТРОЙКИ ==================
+  const SUPABASE_URL = 'https://plruennchhxrwjyjslfb.supabase.co/rest/v1/';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBscnVlbm5jaGh4cndqeWpzbGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTg4NDEsImV4cCI6MjExMjgzNDg0MX0.gKzqiw6m_4oPBvocicHtXyM55nWjl7PUfjKJSIkGepE';
+  const SECRET_ADMIN_WORD = 'ShR3cKisCool';
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let isAdmin = false;
+  let reviews = [];
+  let editingReviewId = null;
+  let currentPoster = null;
+  let userIp = null;
+
+  // ================== УТИЛИТЫ ==================
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str == null ? '' : str;
+    return div.innerHTML;
+  }
+
+  function renderMarkdown(md) {
+    if (!md) return '';
+    let html = escapeHtml(md);
+    html = html.replace(/```([\s\S]*?)```/g, (m, code) => `<pre><code>${code.trim()}</code></pre>`);
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, url) => `<img src="${url}" alt="${alt}">`);
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, text, url) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`);
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+    html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+    html = html.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+    html = html.replace(/^\s*[-*] (.*)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>[\s\S]*?<\/li>)/g, (m) => `<ul>${m}</ul>`);
+    html = html.replace(/<\/ul>\s*<ul>/g, '');
+    html = html.split(/\n{2,}/).map(block => {
+      const t = block.trim();
+      if (!t) return '';
+      if (/^<(h[1-6]|ul|ol|li|pre|blockquote|img|p)/.test(t)) return t;
+      return `<p>${t.replace(/\n/g, '<br>')}</p>`;
+    }).join('');
+    return html;
+  }
+
+  // ================== ЗАГРУЗКА ДАННЫХ ==================
+  async function loadAll() {
+    const [revRes, voteRes, comRes] = await Promise.all([
+      sb.from('reviews').select('*').order('created_at', { ascending: false }),
+      sb.from('votes').select('*'),
+      sb.from('comments').select('*').order('created_at', { ascending: true })
+    ]);
+
+    if (revRes.error) { console.error(revRes.error); alert('Ошибка загрузки отзывов. Проверь настройки Supabase.'); return; }
+
+    const votesByReview = {};
+    (voteRes.data || []).forEach(v => {
+      if (!votesByReview[v.review_id]) votesByReview[v.review_id] = [];
+      votesByReview[v.review_id].push(v);
+    });
+    const commentsByReview = {};
+    (comRes.data || []).forEach(c => {
+      if (!commentsByReview[c.review_id]) commentsByReview[c.review_id] = [];
+      commentsByReview[c.review_id].push(c);
+    });
+
+    reviews = (revRes.data || []).map(r => ({
+      id: r.id,
+      game: r.game,
+      text: r.text,
+      adminScore: r.admin_score,
+      poster: r.poster,
+      links: r.links || [],
+      type: r.type || 'game',
+      parentId: r.parent_id,
+      date: r.created_at,
+      editedAt: r.edited_at,
+      userVotes: votesByReview[r.id] || [],
+      comments: commentsByReview[r.id] || []
+    }));
+    renderReviews();
+  }
+
+  async function refreshVotesAndComments() {
+    const [voteRes, comRes] = await Promise.all([
+      sb.from('votes').select('*'),
+      sb.from('comments').select('*').order('created_at', { ascending: true })
+    ]);
+    const votesByReview = {};
+    (voteRes.data || []).forEach(v => {
+      if (!votesByReview[v.review_id]) votesByReview[v.review_id] = [];
+      votesByReview[v.review_id].push(v);
+    });
+    const commentsByReview = {};
+    (comRes.data || []).forEach(c => {
+      if (!commentsByReview[c.review_id]) commentsByReview[c.review_id] = [];
+      commentsByReview[c.review_id].push(c);
+    });
+    reviews.forEach(r => {
+      r.userVotes = votesByReview[r.id] || [];
+      r.comments = commentsByReview[r.id] || [];
+    });
+    renderReviews();
+  }
+
+  // ================== IP ==================
+  async function getUserIp() {
+    if (userIp) return userIp;
+    try {
+      const res = await fetch('https://api.ipify.org?format=json');
+      const data = await res.json();
+      userIp = data.ip || 'unknown';
+    } catch (e) {
+      let localId = localStorage.getItem('user_local_id');
+      if (!localId) {
+        localId = 'local_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('user_local_id', localId);
+      }
+      userIp = localId;
+    }
+    return userIp;
+  }
+
+  // ================== КОМПРЕССИЯ КАРТИНОК ==================
+  function compressImage(dataUrl, maxSize, callback) {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxSize || height > maxSize) {
+        if (width > height) { height = Math.round(height * maxSize / width); width = maxSize; }
+        else { width = Math.round(width * maxSize / height); height = maxSize; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      callback(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = dataUrl;
+  }
+
+  // ================== РЕДАКТОР ==================
+  const reviewText = document.getElementById('reviewText');
+  const editorPreview = document.getElementById('editorPreview');
+  function updatePreview() { editorPreview.innerHTML = renderMarkdown(reviewText.value); }
+  reviewText.addEventListener('input', updatePreview);
+
+  function insertAtCursor(textarea, text) {
+    const start = textarea.selectionStart, end = textarea.selectionEnd;
+    const before = textarea.value.substring(0, start);
+    const after = textarea.value.substring(end);
+    textarea.value = before + text + after;
+    textarea.selectionStart = textarea.selectionEnd = start + text.length;
+    textarea.focus();
+  }
+
+  function pickAndInsertImage() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        compressImage(ev.target.result, 800, (compressed) => {
+          insertAtCursor(reviewText, `\n![${file.name}](${compressed})\n`);
+          updatePreview();
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  document.querySelectorAll('.editor-toolbar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.md, ta = reviewText;
+      const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd);
+      switch (type) {
+        case 'bold': insertAtCursor(ta, `**${sel || 'жирный текст'}**`); break;
+        case 'italic': insertAtCursor(ta, `*${sel || 'курсив'}*`); break;
+        case 'heading': insertAtCursor(ta, `\n## ${sel || 'Заголовок'}\n`); break;
+        case 'link': insertAtCursor(ta, `[${sel || 'текст'}](https://example.com)`); break;
+        case 'quote': insertAtCursor(ta, `\n> ${sel || 'цитата'}\n`); break;
+        case 'list': insertAtCursor(ta, `\n- ${sel || 'пункт'}\n`); break;
+        case 'image': pickAndInsertImage(); return;
+      }
+      updatePreview();
+    });
+  });
+
+  // ================== ПОСТЕР ==================
+  const posterInput = document.getElementById('posterInput');
+  const posterPreview = document.getElementById('posterPreview');
+  posterInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) { currentPoster = null; posterPreview.style.display = 'none'; return; }
+    if (!file.type.startsWith('image/')) { alert('Выберите изображение.'); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      compressImage(ev.target.result, 400, (compressed) => {
+        currentPoster = compressed;
+        posterPreview.src = compressed;
+        posterPreview.style.display = 'block';
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ================== ССЫЛКИ ==================
+  const SERVICES = {
+    steam: { name: 'Steam', icon: '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 5.06 3.76 9.24 8.66 9.9l3.35-6.02c-.02-.17-.03-.34-.03-.51 0-2.13 1.72-3.86 3.85-3.86.13 0 .26 0 .39.02l4.16-2.95C21.42 5.16 17.09 2 12 2z"/></svg>' },
+    epic: { name: 'Epic Games', icon: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3zm4 4v10h2.5V9.5H12V7H7zm6 0v10h5v-2h-2.5v-2H18V9h-2.5V9H15V7h-2z"/></svg>' },
+    gog: { name: 'GOG', icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>' },
+    nintendo: { name: 'Nintendo', icon: '<svg viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 4v10h2V7H8zm6 0v10h2V7h-2z"/></svg>' },
+    playstation: { name: 'PlayStation', icon: '<svg viewBox="0 0 24 24"><path d="M9 4v16h2v-6l4 2V8l-4 2V4H9zm6 8v6h2v-8l-2 2z"/></svg>' },
+    xbox: { name: 'Xbox', icon: '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2c1.5 0 2.9.4 4.1 1.1-1.6 1.3-3 3.2-4.1 5.2-1.1-2-2.5-3.9-4.1-5.2C9.1 4.4 10.5 4 12 4zM4 12c0-1.6.4-3.1 1.2-4.4 1.4 1.3 2.7 3.1 3.6 5.1-.9 2-2.2 3.8-3.6 5.1C4.4 15.1 4 13.6 4 12zm8 8c-1.5 0-2.9-.4-4.1-1.1 1.6-1.3 3-3.2 4.1-5.2 1.1 2 2.5 3.9 4.1 5.2C14.9 19.6 13.5 20 12 20zm8-8c0 1.6-.4 3.1-1.2 4.4-1.4-1.3-2.7-3.1-3.6-5.1.9-2 2.2-3.8 3.6-5.1C19.6 8.9 20 10.4 20 12z"/></svg>' },
+    itch: { name: 'itch.io', icon: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4V4zm3 3v10h2V7H7zm4 0v10h2V7h-2zm4 0v10h2V7h-2z"/></svg>' },
+    other: { name: 'Другой', icon: null }
+  };
+  const linksBuilder = document.getElementById('linksBuilder');
+  function addLinkRow(serviceKey = 'steam', url = '') {
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    const select = document.createElement('select');
+    select.className = 'link-service';
+    Object.entries(SERVICES).forEach(([key, s]) => {
+      const opt = document.createElement('option');
+      opt.value = key; opt.textContent = s.name;
+      if (key === serviceKey) opt.selected = true;
+      select.appendChild(opt);
+    });
+    const input = document.createElement('input');
+    input.type = 'text'; input.className = 'link-url';
+    input.placeholder = 'https://...'; input.value = url;
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button'; removeBtn.textContent = '✕';
+    removeBtn.addEventListener('click', () => row.remove());
+    row.append(select, input, removeBtn);
+    linksBuilder.appendChild(row);
+  }
+  document.getElementById('addLinkBtn').addEventListener('click', () => addLinkRow());
+
+  // ================== DLC ==================
+  const reviewType = document.getElementById('reviewType');
+  const dlcParentBlock = document.getElementById('dlcParentBlock');
+  const dlcParent = document.getElementById('dlcParent');
+  function refreshDlcParents() {
+    const games = reviews.filter(r => r.type !== 'dlc');
+    dlcParent.innerHTML = '';
+    if (!games.length) {
+      const opt = document.createElement('option');
+      opt.value = ''; opt.textContent = '— нет игр —';
+      dlcParent.appendChild(opt); return;
+    }
+    games.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.id; opt.textContent = g.game;
+      dlcParent.appendChild(opt);
+    });
+  }
+  reviewType.addEventListener('change', () => {
+    dlcParentBlock.style.display = reviewType.value === 'dlc' ? 'block' : 'none';
+    if (reviewType.value === 'dlc') refreshDlcParents();
+  });
+
+  // ================== СЕКРЕТНАЯ АДМИНКА ==================
+  const searchInput = document.getElementById('searchInput');
+  const adminPanel = document.getElementById('adminPanel');
+  searchInput.addEventListener('input', () => {
+    const val = searchInput.value.trim();
+    if (val === SECRET_ADMIN_WORD && !isAdmin) {
+      isAdmin = true;
+      adminPanel.classList.add('active');
+      searchInput.value = '';
+      adminPanel.scrollIntoView({ behavior: 'smooth' });
+      renderReviews();
+    }
+    renderReviews();
+  });
+
+  // ================== ФОРМА ==================
+  const addReviewBtn = document.getElementById('addReviewBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const adminMsg = document.getElementById('adminMsg');
+
+  function resetForm() {
+    document.getElementById('gameName').value = '';
+    reviewText.value = '';
+    document.getElementById('adminScore').value = 50;
+    linksBuilder.innerHTML = '';
+    addLinkRow();
+    currentPoster = null;
+    posterInput.value = '';
+    posterPreview.style.display = 'none';
+    reviewType.value = 'game';
+    dlcParentBlock.style.display = 'none';
+    editingReviewId = null;
+    addReviewBtn.textContent = 'Опубликовать';
+    cancelEditBtn.style.display = 'none';
+    adminMsg.textContent = '';
+    updatePreview();
+  }
+
+  function startEdit(id) {
+    const r = reviews.find(x => x.id === id);
+    if (!r) return;
+    editingReviewId = id;
+    document.getElementById('gameName').value = r.game;
+    reviewText.value = r.text;
+    document.getElementById('adminScore').value = r.adminScore;
+    reviewType.value = r.type === 'dlc' ? 'dlc' : 'game';
+    if (r.type === 'dlc') {
+      dlcParentBlock.style.display = 'block';
+      refreshDlcParents();
+      dlcParent.value = r.parentId || '';
+    } else { dlcParentBlock.style.display = 'none'; }
+    currentPoster = r.poster || null;
+    if (currentPoster) { posterPreview.src = currentPoster; posterPreview.style.display = 'block'; }
+    else { posterPreview.style.display = 'none'; }
+    linksBuilder.innerHTML = '';
+    if (r.links && r.links.length) r.links.forEach(l => addLinkRow(l.service, l.url));
+    else addLinkRow();
+    addReviewBtn.textContent = 'Сохранить изменения';
+    cancelEditBtn.style.display = 'inline-block';
+    updatePreview();
+    adminPanel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  addReviewBtn.addEventListener('click', async () => {
+    if (!isAdmin) return;
+    const game = document.getElementById('gameName').value.trim();
+    const text = reviewText.value.trim();
+    const score = parseInt(document.getElementById('adminScore').value, 10);
+    if (!game) { adminMsg.textContent = 'Введите название игры.'; return; }
+    if (!text) { adminMsg.textContent = 'Напишите текст отзыва.'; return; }
+    if (!(score >= 1 && score <= 100)) { adminMsg.textContent = 'Оценка ImRalsei должна быть от 1 до 100.'; return; }
+
+    const type = reviewType.value;
+    let parentId = null;
+    if (type === 'dlc') {
+      parentId = dlcParent.value;
+      if (!parentId) { adminMsg.textContent = 'Выберите основную игру для DLC.'; return; }
+    }
+
+    const links = [];
+    linksBuilder.querySelectorAll('.link-row').forEach(row => {
+      const service = row.querySelector('.link-service').value;
+      const url = row.querySelector('.link-url').value.trim();
+      if (url) links.push({ service, url });
+    });
+
+    if (editingReviewId) {
+      const { error } = await sb.from('reviews').update({
+        game, text, admin_score: score, type, parent_id: parentId,
+        links, poster: currentPoster || null, edited_at: new Date().toISOString()
+      }).eq('id', editingReviewId);
+      if (error) { adminMsg.textContent = 'Ошибка: ' + error.message; return; }
+      adminMsg.textContent = 'Изменения сохранены.';
+      resetForm();
+      await loadAll();
+      return;
+    }
+
+    const { error } = await sb.from('reviews').insert({
+      game, text, admin_score: score, type, parent_id: parentId,
+      links, poster: currentPoster || null
+    });
+    if (error) { adminMsg.textContent = 'Ошибка: ' + error.message; return; }
+    adminMsg.textContent = 'Отзыв опубликован.';
+    resetForm();
+    await loadAll();
+  });
+
+  cancelEditBtn.addEventListener('click', () => resetForm());
+
+  async function deleteReview(id) {
+    if (!confirm('Удалить этот отзыв?')) return;
+    const { error } = await sb.from('reviews').delete().eq('id', id);
+    if (error) { alert('Ошибка удаления: ' + error.message); return; }
+    await loadAll();
+  }
+
+  // ================== ГОЛОСОВАНИЕ ==================
+  async function submitUserVote(id) {
+    const input = document.getElementById('voteInput_' + id);
+    const val = parseInt(input.value, 10);
+    if (!(val >= 1 && val <= 10)) { alert('Оценка должна быть от 1 до 10.'); return; }
+    const ip = await getUserIp();
+    const { error } = await sb.from('votes').insert({ review_id: id, ip, value: val });
+    if (error) {
+      if (error.code === '23505') alert('Вы уже оценивали этот отзыв. Один голос с одного IP.');
+      else alert('Ошибка: ' + error.message);
+      return;
+    }
+    await refreshVotesAndComments();
+  }
+
+  // ================== КОММЕНТАРИИ ==================
+  async function addComment(reviewId) {
+    const authorInput = document.getElementById('commentAuthor_' + reviewId);
+    const textInput = document.getElementById('commentText_' + reviewId);
+    const author = authorInput.value.trim() || 'Аноним';
+    const text = textInput.value.trim();
+    if (!text) { alert('Напишите комментарий.'); return; }
+    const { error } = await sb.from('comments').insert({ review_id: reviewId, author, text });
+    if (error) { alert('Ошибка: ' + error.message); return; }
+    await refreshVotesAndComments();
+  }
+
+  // ================== ОТРИСОВКА ==================
+  function renderServiceLinks(links) {
+    if (!links || !links.length) return '';
+    return `<div class="service-links">` + links.map(l => {
+      const s = SERVICES[l.service] || SERVICES.other;
+      const svg = s.icon ? s.icon : `<span class="fallback">${escapeHtml(l.url.replace(/^https?:\/\//,'').split('/')[0].slice(0,6))}</span>`;
+      return `<a class="service-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener" title="${escapeHtml(s.name)}">${svg}</a>`;
+    }).join('') + `</div>`;
+  }
+
+  function renderComments(review) {
+    const comments = review.comments || [];
+    const listHtml = comments.length
+      ? comments.map(c => `
+          <div class="comment">
+            <div>
+              <span class="comment-author">${escapeHtml(c.author)}</span>
+              <span class="comment-date">${new Date(c.created_at || c.date).toLocaleString('ru-RU')}</span>
+            </div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+          </div>`).join('')
+      : `<div class="small-note">Комментариев пока нет.</div>`;
+    return `
+      <div class="comments">
+        <h3>Комментарии (${comments.length})</h3>
+        <div class="comment-list">${listHtml}</div>
+        <div class="comment-form">
+          <input type="text" id="commentAuthor_${review.id}" placeholder="Ваше имя" maxlength="40">
+          <textarea id="commentText_${review.id}" placeholder="Комментарий..." maxlength="500"></textarea>
+          <button class="secondary" onclick="addComment('${review.id}')">Отправить</button>
+        </div>
+      </div>`;
+  }
+
+  function renderDlcLinks(review) {
+    if (review.type !== 'dlc') {
+      const dlcs = reviews.filter(r => r.type === 'dlc' && r.parentId === review.id);
+      if (!dlcs.length) return '';
+      return `<div class="dlc-links">DLC к этой игре: ` +
+        dlcs.map(d => `<a href="#review-${d.id}" onclick="scrollToReview('${d.id}'); return false;">${escapeHtml(d.game)}</a>`).join(', ') + `</div>`;
+    }
+    if (review.parentId) {
+      const parent = reviews.find(r => r.id === review.parentId);
+      if (parent) return `<div class="dlc-links">Основная игра: <a href="#review-${parent.id}" onclick="scrollToReview('${parent.id}'); return false;">${escapeHtml(parent.game)}</a></div>`;
+    }
+    return '';
+  }
+
+  function scrollToReview(id) {
+    const el = document.getElementById('review-' + id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderReviews() {
+    const list = document.getElementById('reviewsList');
+    const query = searchInput.value.trim().toLowerCase();
+    const filtered = reviews.filter(r => {
+      if (query === SECRET_ADMIN_WORD) return true;
+      return r.game.toLowerCase().includes(query);
+    });
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state">${
+        query ? '😕 Ничего не найдено по запросу «' + escapeHtml(query) + '»'
+              : 'Пока нет отзывов. Администратор может добавить первый.'
+      }</div>`;
+      return;
+    }
+
+    const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+    list.innerHTML = sorted.map(r => {
+      const votes = r.userVotes || [];
+      const avg = votes.length ? (votes.reduce((a, b) => a + b.value, 0) / votes.length).toFixed(1) : null;
+      const votesInfo = votes.length
+        ? `<div class="avg-score">Средняя оценка пользователей: ${avg} / 10</div><div class="votes-count">Голосов: ${votes.length}</div>`
+        : `<div class="avg-score">Пользовательских оценок пока нет</div>`;
+      const posterHtml = r.poster
+        ? `<img class="review-poster" src="${r.poster}" alt="Постер ${escapeHtml(r.game)}">`
+        : `<div class="review-poster placeholder">Нет постера</div>`;
+      const dateStr = new Date(r.date).toLocaleString('ru-RU');
+      const editedStr = r.editedAt ? ` <span class="small-note">(ред. ${new Date(r.editedAt).toLocaleString('ru-RU')})</span>` : '';
+      const dlcBadge = r.type === 'dlc' ? `<span class="dlc-badge">DLC</span>` : '';
+      const adminActions = isAdmin ? `
+        <div class="admin-actions">
+          <button class="secondary" onclick="startEdit('${r.id}')">Редактировать</button>
+          <button class="secondary" onclick="deleteReview('${r.id}')">Удалить</button>
+        </div>` : '';
+      return `
+        <div class="review ${r.type === 'dlc' ? 'dlc-review' : ''}" id="review-${r.id}">
+          <div class="review-top">
+            ${posterHtml}
+            <div class="review-head-info">
+              <div class="review-title">${escapeHtml(r.game)}${dlcBadge}</div>
+              <div class="review-meta-line">
+                <span class="review-admin-score">Оценка ImRalsei: ${r.adminScore}/100</span>
+                <span class="review-date">📅 ${dateStr}${editedStr}</span>
+              </div>
+            </div>
+          </div>
+          <div class="review-content">${renderMarkdown(r.text)}</div>
+          ${renderServiceLinks(r.links)}
+          ${renderDlcLinks(r)}
+          <div class="user-rating">
+            ${votesInfo}
+            <div class="rating-row" style="margin-top:10px;">
+              <label for="voteInput_${r.id}">Ваша оценка (1–10):</label>
+              <input type="number" id="voteInput_${r.id}" min="1" max="10" value="5">
+              <button class="secondary" onclick="submitUserVote('${r.id}')">Оценить</button>
+            </div>
+          </div>
+          ${renderComments(r)}
+          ${adminActions}
+        </div>`;
+    }).join('');
+  }
+
+  // ================== СТАРТ ==================
+  (async () => {
+    updatePreview();
+    await getUserIp();
+    await loadAll();
+  })();
+</script>
+</body>
+</html>
